@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Frontend v2.0</title>
+</head>
+<body>
+  <h1>Frontend v2.0</h1>
+
+  <h2>Отправка данных</h2>
+  <input type="text" id="input1" placeholder="Введите текст">
+  <button id="sendBtn">Отправить</button>
+  <p id="status"></p>
+
+  <h2>Чтение данных с сервера</h2>
+  <input type="text" id="input2" placeholder="(доп. поле)">
+  <button id="loadBtn">Загрузить данные</button>
+  <p id="result"></p>
+
+  <script>
+    // v1.0 — отправка
+    document.getElementById('sendBtn').onclick = async () => {
+      const text = document.getElementById('input1').value;
+      const resp = await fetch('/api/save', {
+        method: 'POST',
+        body: text
+      });
+      document.getElementById('status').textContent =
+        resp.ok ? 'Отправлено!' : 'Ошибка';
+    };
+
+    // v2.0 — чтение
+    document.getElementById('loadBtn').onclick = async () => {
+      const resp = await fetch('/api/read');
+      const text = await resp.text();
+      document.getElementById('result').textContent = text;
+    };
+  </script>
+</body>
+</html>
