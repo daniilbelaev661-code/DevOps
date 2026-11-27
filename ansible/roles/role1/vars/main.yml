@@ -1,0 +1,6 @@
+---
+project_dir: /home/vboxuser/my_project
+backend_repo: "https://github.com/daniilbelaev661-code/backend.git"
+frontend_repo: "https://github.com/daniilbelaev661-code/frontend.git"
+devops_repo: "https://github.com/daniilbelaev661-code/DevOps.git"
+

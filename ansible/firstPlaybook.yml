@@ -1,0 +1,7 @@
+---
+- name: Deploy microservices using Ansible
+  hosts: servers
+  become: true
+  roles:
+    - role1
+

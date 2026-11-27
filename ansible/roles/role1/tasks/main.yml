@@ -1,0 +1,117 @@
+---
+# ==========================================
+# ТЕГ INSTALL (Установка Docker)
+# ==========================================
+- name: Install prerequisites
+  apt:
+    name:
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - gnupg
+      - lsb-release
+    state: present
+    update_cache: yes
+  tags: install
+
+- name: Create directory for Docker GPG key
+  file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: '0755'
+  tags: install
+
+- name: Download Docker GPG key
+  get_url:
+    url: https://download.docker.com/linux/debian/gpg
+    dest: /etc/apt/keyrings/docker.asc
+    mode: '0644'
+  tags: install
+
+- name: Add Docker repository
+  apt_repository:
+    repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian {{ ansible_distribution_release }} stable"
+    state: present
+    filename: docker
+  tags: install
+
+- name: Install Docker and Docker Compose
+  apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-compose-plugin
+    state: present
+    update_cache: yes
+  tags: install
+
+- name: Add user to docker group
+  user:
+    name: "{{ ansible_user }}"
+    groups: docker
+    append: yes
+  tags: install
+
+# ==========================================
+# ТЕГ DEPLOY (Клонирование репозиториев и сборка)
+# ==========================================
+- name: Create project directory
+  file:
+    path: "{{ project_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+  tags: [deploy, start, stop]
+
+- name: Clone backend repository
+  git:
+    repo: "{{ backend_repo }}"
+    dest: "{{ project_dir }}/backend"
+    version: main
+  become_user: "{{ ansible_user }}"
+  tags: deploy
+
+- name: Clone frontend repository
+  git:
+    repo: "{{ frontend_repo }}"
+    dest: "{{ project_dir }}/frontend"
+    version: main
+  become_user: "{{ ansible_user }}"
+  tags: deploy
+
+- name: Clone DevOps repository
+  git:
+    repo: "{{ devops_repo }}"
+    dest: "{{ project_dir }}/devops"
+    version: main
+  become_user: "{{ ansible_user }}"
+  tags: deploy
+
+- name: Build and deploy microservices
+  command:
+    cmd: docker compose -f docker-compose.yaml up -d --build
+    chdir: "{{ project_dir }}/devops"
+  become_user: "{{ ansible_user }}"
+  tags: deploy
+
+# ==========================================
+# ТЕГ START (Запуск существующих контейнеров)
+# ==========================================
+- name: Start microservices
+  command:
+    cmd: docker compose -f docker-compose.yaml start
+    chdir: "{{ project_dir }}/devops"
+  become_user: "{{ ansible_user }}"
+  tags: start
+
+# ==========================================
+# ТЕГ STOP (Остановка контейнеров)
+# ==========================================
+- name: Stop microservices
+  command:
+    cmd: docker compose -f docker-compose.yaml stop
+    chdir: "{{ project_dir }}/devops"
+  become_user: "{{ ansible_user }}"
+  tags: stop
